@@ -59,6 +59,12 @@ enum OccupancyStatus {
   CANCELLED
 }
 
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  CHECKED_IN
+}
+
 // ==========================================
 // USER & ORGANIZATION MANAGEMENT
 // ==========================================
@@ -70,7 +76,8 @@ model User {
   passwordHash String
   isActive     Boolean @default(true)
 
-  memberships OrganizationMember[]
+  memberships      OrganizationMember[]
+  propertyComments PropertyComment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -122,8 +129,11 @@ model Property {
   longitude      Float?
   isActive       Boolean      @default(true)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   rooms        Room[]
+  reviews      PropertyReview[]
+  comments     PropertyComment[]
+  images       PropertyImage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -166,6 +176,7 @@ model Bed {
 
   room        Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
   occupancies Occupancy[]
+  bookings    Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -193,6 +204,7 @@ model Tenant {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   occupancies  Occupancy[]
+  bookings     Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -207,10 +219,11 @@ model Tenant {
 // ==========================================
 
 model Occupancy {
-  id       String          @id @default(uuid())
-  tenantId String
-  bedId    String
-  status   OccupancyStatus @default(ACTIVE)
+  id        String          @id @default(uuid())
+  tenantId  String
+  bedId     String
+  status    OccupancyStatus @default(ACTIVE)
+  bookingId String?         @unique
 
   checkInDate  DateTime  @default(now())
   checkOutDate DateTime?
@@ -218,12 +231,76 @@ model Occupancy {
   monthlyRent     Decimal @db.Decimal(10, 2)
   securityDeposit Decimal @default(0) @db.Decimal(10, 2)
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  bed    Bed    @relation(fields: [bedId], references: [id], onDelete: Restrict)
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  bed     Bed      @relation(fields: [bedId], references: [id], onDelete: Restrict)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([tenantId, status])
   @@index([bedId, status])
+}
+
+model Booking {
+  id       String        @id @default(uuid())
+  tenantId String
+  bedId    String
+  status   BookingStatus @default(CONFIRMED)
+
+  checkInDate          DateTime
+  expectedCheckOutDate DateTime
+  monthlyRent          Decimal  @db.Decimal(10, 2)
+  securityDeposit      Decimal  @default(0) @db.Decimal(10, 2)
+  notes                String?  @db.VarChar(1000)
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  bed       Bed        @relation(fields: [bedId], references: [id], onDelete: Restrict)
+  occupancy Occupancy?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, status])
+  @@index([bedId, status])
+}
+
+model PropertyReview {
+  id           String   @id @default(uuid())
+  propertyId   String
+  reviewerName String   @db.VarChar(150)
+  rating       Int
+  comment      String   @db.VarChar(2000)
+  reviewedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, reviewedAt])
+}
+
+model PropertyComment {
+  id         String   @id @default(uuid())
+  propertyId String
+  authorId   String
+  content    String   @db.VarChar(2000)
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([propertyId, createdAt])
+}
+
+model PropertyImage {
+  id          String    @id @default(uuid())
+  propertyId  String
+  objectKey   String    @unique
+  contentType String    @db.VarChar(100)
+  uploadedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, createdAt])
 }

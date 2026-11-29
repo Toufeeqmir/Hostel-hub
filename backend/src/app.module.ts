@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
@@ -10,9 +9,12 @@ import { AuthModule } from './auth/auth.module.js';
 import { OrganizationsModule } from './organizations/organization.module.js';
 import { PropertiesModule } from './properties/properties.module.js';
 import { RoomsModule } from './rooms/room.module.js';
-
-export const { ObserveModule, ObserveInstrument } =
-  createObserveModule();
+import { BedsModule } from './beds/beds.module.js';
+import { TenantsModule } from './tenants/tenants.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
+import { OccupanciesModule } from './occupancies/occupancies.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
@@ -32,6 +34,11 @@ export const { ObserveModule, ObserveInstrument } =
     OrganizationsModule,
     PropertiesModule,
     RoomsModule,
+    BedsModule,
+    TenantsModule,
+    OccupanciesModule,
+    DashboardModule,
+    BookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

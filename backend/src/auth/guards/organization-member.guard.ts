@@ -26,15 +26,14 @@ export class OrganizationMemberGuard implements CanActivate {
       throw new ForbiddenException('Organization ID is required');
     }
 
-    const membership =
-      await this.prisma.organizationMember.findUnique({
-        where: {
-          userId_organizationId: {
-            userId: user.userId,
-            organizationId,
-          },
+    const membership = await this.prisma.organizationMember.findUnique({
+      where: {
+        userId_organizationId: {
+          userId: user.userId,
+          organizationId,
         },
-      });
+      },
+    });
 
     if (!membership) {
       throw new ForbiddenException(

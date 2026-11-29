@@ -7,9 +7,6 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Module({
   controllers: [OrganizationsController],
-  providers: [
-    OrganizationMemberGuard,
-    RolesGuard,
-  ],
+  providers: [OrganizationMemberGuard, RolesGuard],
 })
 export class OrganizationsModule {}

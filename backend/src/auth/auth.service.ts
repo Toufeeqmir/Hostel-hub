@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   ConflictException,
@@ -76,10 +75,7 @@ export class AuthService {
       return { user, organization };
     });
 
-    const tokens = await this.generateTokens(
-      result.user.id,
-      result.user.email,
-    );
+    const tokens = await this.generateTokens(result.user.id, result.user.email);
 
     return {
       message: 'Account registered successfully',
@@ -149,6 +145,10 @@ export class AuthService {
     const accessSecret =
       this.configService.getOrThrow<string>('JWT_ACCESS_SECRET');
 
+    //  console.log("ACCESS TOKEN SIGNING:", {
+    //    secretLoaded: Boolean(accessSecret),
+    //    secretLength: accessSecret.length,
+    //  });
     const refreshSecret =
       this.configService.getOrThrow<string>('JWT_REFRESH_SECRET');
 

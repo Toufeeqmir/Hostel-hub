@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Post,
@@ -8,32 +7,21 @@ import {
   Body,
   Param,
   Req,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
-import type { Request } from 'express';
+import type { OrganizationRequest } from '../common/types/request-context.js';
 
 import { RoomsService } from './rooms.service.js';
 import { CreateRoomDto } from './dto/create-room.dto.js';
 import { UpdateRoomDto } from './dto/update-room.dto.js';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { OrganizationMemberGuard } from '../auth/guards/organization-member.guard.js';
 
-interface AuthenticatedRequest extends Request {
-  user: {
-    userId: string;
-    email: string;
-  };
-  organization: {
-    id: string;
-    role: string;
-  };
-}
-
-@Controller(
-  'organizations/:organizationId/properties/:propertyId/rooms',
-)
+@Controller('organizations/:organizationId/properties/:propertyId/rooms')
 @UseGuards(JwtAuthGuard, OrganizationMemberGuard)
 export class RoomsController {
   constructor(private readonly roomsService: RoomsService) {}
@@ -41,33 +29,36 @@ export class RoomsController {
   // CREATE ROOM
   @Post()
   create(
-    @Req() req: AuthenticatedRequest,
+    @Req() req: OrganizationRequest,
     @Param('propertyId') propertyId: string,
     @Body() dto: CreateRoomDto,
   ) {
-    return this.roomsService.create(
-      req.organization.id,
-      propertyId,
-      dto,
-    );
+    return this.roomsService.create(req.organization.id, propertyId, dto);
   }
 
-  // GET ALL ROOMS
+  // GET ALL ROOMS WITH PAGINATION AND FILTERING
   @Get()
   findAll(
-    @Req() req: AuthenticatedRequest,
+    @Req() req: OrganizationRequest,
     @Param('propertyId') propertyId: string,
+    @Query() query: PaginationQueryDto,
   ) {
-    return this.roomsService.findAll(
-      req.organization.id,
-      propertyId,
-    );
+    return this.roomsService.findAll(req.organization.id, propertyId, query);
+  }
+
+  @Get(':roomId')
+  findOne(
+    @Req() req: OrganizationRequest,
+    @Param('propertyId') propertyId: string,
+    @Param('roomId') roomId: string,
+  ) {
+    return this.roomsService.findOne(req.organization.id, propertyId, roomId);
   }
 
   // UPDATE ROOM
   @Patch(':roomId')
   update(
-    @Req() req: AuthenticatedRequest,
+    @Req() req: OrganizationRequest,
     @Param('propertyId') propertyId: string,
     @Param('roomId') roomId: string,
     @Body() dto: UpdateRoomDto,
@@ -80,11 +71,10 @@ export class RoomsController {
     );
   }
 
-
   // DEACTIVATE ROOM
   @Delete(':roomId')
   deactivate(
-    @Req() req: AuthenticatedRequest,
+    @Req() req: OrganizationRequest,
     @Param('propertyId') propertyId: string,
     @Param('roomId') roomId: string,
   ) {
@@ -94,5 +84,4 @@ export class RoomsController {
       roomId,
     );
   }
-
 }
